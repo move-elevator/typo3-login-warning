@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use Composer\Autoload;
 use ShipMonk\ComposerDependencyAnalyser;
+use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 
 $rootPath = dirname(__DIR__, 2);
 
@@ -26,6 +27,10 @@ $configuration
     ->addPathsToExclude([
         $rootPath.'/Tests/CGL',
     ])
+    // Optional, see "suggest": the code falls back to basic detection when it is missing
+    ->ignoreErrorsOnPackage('mobiledetect/mobiledetectlib', [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    // Only the Fluid templates use it, no PHP file references it
+    ->ignoreErrorsOnPackage('typo3fluid/fluid', [ErrorType::UNUSED_DEPENDENCY])
 ;
 
 return $configuration;
