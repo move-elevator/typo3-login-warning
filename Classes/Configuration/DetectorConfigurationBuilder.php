@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace MoveElevator\Typo3LoginWarning\Configuration;
 
 use Exception;
+use JsonException;
 use MoveElevator\Typo3LoginWarning\Configuration;
 use MoveElevator\Typo3LoginWarning\Detector\{LongTimeNoSeeDetector, NewIpDetector, OutOfOfficeDetector};
 use Psr\Log\{LoggerAwareInterface, LoggerAwareTrait};
@@ -184,7 +185,11 @@ class DetectorConfigurationBuilder implements LoggerAwareInterface
     private function parseWorkingHours(array $config): array
     {
         if (isset($config['workingHours']) && is_string($config['workingHours']) && '' !== $config['workingHours']) {
-            $workingHours = json_decode($config['workingHours'], true);
+            try {
+                $workingHours = json_decode($config['workingHours'], true, 512, \JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                $workingHours = null;
+            }
             if (is_array($workingHours)) {
                 return $this->expandWorkingHoursShortcuts($workingHours);
             }
