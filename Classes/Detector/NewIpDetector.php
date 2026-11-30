@@ -106,9 +106,29 @@ class NewIpDetector extends AbstractDetector
         // The IP is HMAC-hashed on its own before being combined with the user id.
         // This double-HMAC scheme must be kept for compatibility with identifier
         // hashes stored by previous versions.
-        $hashedIp = hash_hmac('sha256', $ipAddress, $this->getHmacKey());
+        $hashedIp = hash_hmac('sha256', $this->reduceIpv6ToPrefix($ipAddress), $this->getHmacKey());
 
         return hash_hmac('sha256', $userId.':'.$hashedIp, $this->getHmacKey());
+    }
+
+    /**
+     * IPv6 privacy extensions rotate the interface identifier regularly, so only the /64 prefix
+     * identifies a client network. IPv4 and IPv4-mapped addresses stay unchanged.
+     */
+    private function reduceIpv6ToPrefix(string $ipAddress): string
+    {
+        if (false === filter_var($ipAddress, \FILTER_VALIDATE_IP, \FILTER_FLAG_IPV6)) {
+            return $ipAddress;
+        }
+
+        $binary = inet_pton($ipAddress);
+        if (false === $binary || str_starts_with($binary, str_repeat("\0", 10)."\xff\xff")) {
+            return $ipAddress;
+        }
+
+        $prefix = inet_ntop(substr($binary, 0, 8).str_repeat("\0", 8));
+
+        return false === $prefix ? $ipAddress : $prefix;
     }
 
     private function getHmacKey(): string
