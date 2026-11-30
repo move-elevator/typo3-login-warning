@@ -56,10 +56,6 @@ final class LoginNotification implements LoggerAwareInterface
             return;
         }
 
-        if (null !== $this->logger) {
-            $this->configBuilder->setLogger($this->logger);
-        }
-
         $globalNotificationConfig = $this->configBuilder->buildNotificationConfig();
 
         $triggered = $this->findTriggeredDetector($currentUserArray, $event->getRequest());
