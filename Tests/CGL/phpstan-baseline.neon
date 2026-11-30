@@ -15,3 +15,15 @@ parameters:
 			path: ../Unit/Security/LoginNotificationTest.php
 			message: '#^Property TYPO3\\CMS\\Core\\Authentication\\AbstractUserAuthentication\:\:\$user \(array\|null\) does not accept string\.$#'
 			count: 1
+		# The fakes are PHPUnit mocks with per-test expectations, #[WithInstance] only takes constant arguments
+		-
+			identifier: ttt.directGlobalState
+			path: ../Unit/Notification/EmailNotificationTest.php
+			message: '#^Test changes global state directly\: GeneralUtility\:\:addInstance\(\)\.$#'
+			count: 13
+		# To be replaced by #[WithSuperglobal]
+		-
+			identifier: ttt.directGlobalState
+			path: ../Unit/Detector/NewIpDetectorTest.php
+			message: '#^Test changes global state directly\: \$GLOBALS\[''_SERVER''\] assignment\.$#'
+			count: 1

@@ -97,6 +97,12 @@ An IP geolocation lookup and a device information check can be enabled to add mo
 | **Notification Receiver** | Who should receive the notification: `Email Recipients`, `Logged-In User`, `Both` | `Email Recipients` |
 
 > [!NOTE]
+> Behind a reverse proxy or load balancer, set `$GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxyIP']` correctly. Otherwise TYPO3 reports the proxy address as the client IP, all logins share that single IP and only the first login triggers a notification.
+
+> [!NOTE]
+> `127.0.0.1` is whitelisted by default, so local logins never trigger this detector. Replace the whitelist value to change that.
+
+> [!NOTE]
 > IP address hashing requires an HMAC key. The extension automatically uses TYPO3's `$GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey']` as fallback. Setting a dedicated random key is recommended so the stored hashes are not tied to the global encryption key. Note that changing the key invalidates all stored hashes — every known IP will trigger one new-IP notification again.
 
 ```php
@@ -128,6 +134,9 @@ If `Fetch Geolocation` is enabled, the extension will use the [ip-api.com](https
 > [!TIP]
 > You can implement your own geolocation service by implementing the `GeolocationServiceInterface` and registering it in the DI container.
 
+> [!NOTE]
+> Custom detectors are always active once registered. They have no extension configuration entry, so the `Active` toggle only applies to the built-in detectors.
+
 ```yaml
 services:
   MoveElevator\Typo3LoginWarning\Service\GeolocationServiceInterface:
@@ -139,6 +148,8 @@ services:
 Detects logins after a long period of inactivity (default: 365 days).
 
 > The user "admin" logged in again after a long time (643 days) at the site "EXT:typo3-login-warning Dev Environment".
+
+The last completed login of each user is stored in the table `tx_typo3loginwarning_lastlogin` (updated also when the login finishes with multi-factor authentication). Run the database schema update after upgrading. A user without a stored login, such as the first login after the upgrade, never triggers this detector.
 
 **Configuration Options:**
 
@@ -161,10 +172,13 @@ Detects logins outside defined working hours, holidays, or vacation periods. Sup
 |---------|-------------|--------------------------------|
 | **Active** | Enable Out Of Office detector | `false`                        |
 | **Working Hours** | JSON configuration for working hours. Supports shortcuts: `workday` (Mon-Fri), `weekend` (Sat-Sun). Also supports multiple time ranges per day for lunch breaks. Examples: `{"workday":["09:00","17:00"]}`, `{"workday":["09:00","17:00"],"weekend":["10:00","14:00"]}`, `{"workday":["09:00","17:00"],"friday":["09:00","15:00"]}`, `{"monday":[["09:00","12:00"],["13:00","17:00"]]}` | Business hours (06-20) Mon-Fri |
-| **Timezone** | Timezone for working hours | `UTC`                          |
+| **Timezone** | Timezone for working hours. Empty uses the TYPO3 default timezone (`SYS/phpTimeZone`), then `UTC` | Empty                          |
 | **Blocked Periods** | Comma-separated list of blocked days or periods. Formats: Full date (`2025-12-25`), recurring date (`12-25`), date range (`2025-07-15:2025-07-30`), recurring range (`12-20:01-05`). Example: `12-25,01-01,2025-07-15:2025-07-30` | Empty                          |
 | **Affected Users** | Which users should trigger this detector: `All Users`, `Only Admins`, `Only System Maintainers` | `All Users` |
 | **Notification Receiver** | Who should receive the notification: `Email Recipients`, `Logged-In User`, `Both` | `Email Recipients` |
+
+> [!NOTE]
+> Upgrade note: the timezone used to default to `UTC`. An empty timezone now falls back to the TYPO3 default timezone (`SYS/phpTimeZone`). Installations that relied on the old default and use a different `SYS/phpTimeZone` must set `UTC` explicitly to keep the working hours unchanged. Times in the working hours JSON are normalized to `HH:MM`, and invalid JSON or invalid times are logged as warning.
 
 ### Custom Detectors
 

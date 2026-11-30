@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace MoveElevator\Typo3LoginWarning\Tests\Unit\Command;
 
+use KonradMichalik\Ttt\Attribute\FreezeTime;
 use MoveElevator\Typo3LoginWarning\Command\CleanupIpLogCommand;
 use MoveElevator\Typo3LoginWarning\Domain\Repository\IpLogRepository;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -29,6 +30,7 @@ use function time;
  * @author Konrad Michalik <km@move-elevator.de>
  * @license GPL-2.0-or-later
  */
+#[FreezeTime('now')]
 final class CleanupIpLogCommandTest extends TestCase
 {
     private IpLogRepository&MockObject $ipLogRepository;

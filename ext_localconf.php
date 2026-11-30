@@ -12,4 +12,3 @@ declare(strict_types=1);
  */
 
 MoveElevator\Typo3LoginWarning\Configuration::registerMailTemplate();
-MoveElevator\Typo3LoginWarning\Configuration::registerHmacKey();

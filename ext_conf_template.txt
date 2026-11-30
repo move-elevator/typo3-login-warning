@@ -43,8 +43,8 @@ longTimeNoSee.notificationReceiver = recipients
 # cat=outofoffice/outofoffice/020; type=string; label=Working Hours (JSON):JSON configuration for working hours. Shortcuts: "workday" (Mon-Fri), "weekend" (Sat-Sun). Examples: {"workday":["06:00","20:00"]}, {"workday":["09:00","17:00"],"weekend":["10:00","14:00"]}
 outOfOffice.workingHours = {"workday":["06:00","20:00"]}
 
-# cat=outofoffice/outofoffice/030; type=string; label=Timezone:Timezone for working hours (e.g. Europe/Berlin, America/New_York)
-outOfOffice.timezone = UTC
+# cat=outofoffice/outofoffice/030; type=string; label=Timezone:Timezone for working hours (e.g. Europe/Berlin, America/New_York). Empty uses the TYPO3 default timezone (SYS/phpTimeZone), then UTC
+outOfOffice.timezone =
 
 # cat=outofoffice/outofoffice/040; type=string; label=Blocked Periods:Comma-separated list of blocked days or periods. Formats: Full date (2025-12-25), recurring date (12-25), date range (2025-07-15:2025-07-30), recurring range (12-20:12-31). Example: 12-25,01-01,07-15:07-30
 outOfOffice.blockedPeriods =

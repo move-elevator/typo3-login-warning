@@ -15,9 +15,8 @@ namespace MoveElevator\Typo3LoginWarning\Detector;
 
 use DateTime;
 use Doctrine\DBAL\Exception;
-use MoveElevator\Typo3LoginWarning\Configuration;
+use MoveElevator\Typo3LoginWarning\Domain\Repository\LastLoginRepository;
 use Psr\Http\Message\ServerRequestInterface;
-use TYPO3\CMS\Core\Context\Context;
 
 /**
  * LongTimeNoSeeDetector.
@@ -30,7 +29,7 @@ class LongTimeNoSeeDetector extends AbstractDetector
     private const DEFAULT_THRESHOLD_DAYS = 365;
 
     public function __construct(
-        private readonly Context $context,
+        private readonly LastLoginRepository $lastLoginRepository,
     ) {}
 
     /**
@@ -41,10 +40,7 @@ class LongTimeNoSeeDetector extends AbstractDetector
      */
     public function detect(array $userArray, array $configuration = [], ?ServerRequestInterface $request = null): bool
     {
-        if (!$this->context->hasAspect(Configuration::EXT_KEY)) {
-            return false;
-        }
-        $lastLogin = $this->context->getPropertyFromAspect(Configuration::EXT_KEY, 'last_login');
+        $lastLogin = $this->lastLoginRepository->findLastLogin((int) ($userArray['uid'] ?? 0));
 
         if (!$lastLogin instanceof DateTime) {
             return false;

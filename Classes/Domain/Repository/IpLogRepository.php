@@ -15,6 +15,7 @@ namespace MoveElevator\Typo3LoginWarning\Domain\Repository;
 
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\{Connection, ConnectionPool};
 
 /**
@@ -27,7 +28,10 @@ class IpLogRepository
 {
     private const TABLE_NAME = 'tx_typo3loginwarning_iplog';
 
-    public function __construct(private readonly ConnectionPool $connectionPool) {}
+    public function __construct(
+        private readonly ConnectionPool $connectionPool,
+        private readonly Context $context = new Context(),
+    ) {}
 
     /**
      * Registers a sighting of the given identifier and returns whether it was seen
@@ -43,7 +47,7 @@ class IpLogRepository
 
         $affectedRows = $connection->update(
             self::TABLE_NAME,
-            ['tstamp' => time()],
+            ['tstamp' => $this->context->getAspect('date')->getDateTime()->getTimestamp()],
             ['identifier_hash' => $identifierHash],
         );
 
@@ -54,7 +58,7 @@ class IpLogRepository
         try {
             $connection->insert(self::TABLE_NAME, [
                 'identifier_hash' => $identifierHash,
-                'tstamp' => time(),
+                'tstamp' => $this->context->getAspect('date')->getDateTime()->getTimestamp(),
             ]);
         } catch (UniqueConstraintViolationException) {
             // A concurrent login registered the identifier in the meantime.
@@ -126,7 +130,7 @@ class IpLogRepository
 
         return $connection->update(
             self::TABLE_NAME,
-            ['tstamp' => time()],
+            ['tstamp' => $this->context->getAspect('date')->getDateTime()->getTimestamp()],
             ['tstamp' => 0],
         );
     }

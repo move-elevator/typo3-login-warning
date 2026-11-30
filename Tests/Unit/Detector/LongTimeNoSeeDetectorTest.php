@@ -15,10 +15,9 @@ namespace MoveElevator\Typo3LoginWarning\Tests\Unit\Detector;
 
 use DateTime;
 use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
-use MoveElevator\Typo3LoginWarning\Configuration;
 use MoveElevator\Typo3LoginWarning\Detector\{DetectorInterface, LongTimeNoSeeDetector};
+use MoveElevator\Typo3LoginWarning\Domain\Repository\LastLoginRepository;
 use PHPUnit\Framework\TestCase;
-use TYPO3\CMS\Core\Context\Context;
 
 /**
  * LongTimeNoSeeDetectorTest.
@@ -30,45 +29,23 @@ final class LongTimeNoSeeDetectorTest extends TestCase
 {
     public function testImplementsDetectorInterface(): void
     {
-        $context = $this->createMock(Context::class);
-        $subject = new LongTimeNoSeeDetector($context);
+        $repository = $this->createMock(LastLoginRepository::class);
+        $subject = new LongTimeNoSeeDetector($repository);
         self::assertInstanceOf(DetectorInterface::class, $subject);
     }
 
-    public function testDetectReturnsFalseWhenNoAspectAvailable(): void
+    public function testDetectReturnsFalseWhenNoLoginIsStoredYet(): void
     {
         $user = $this->createMockUser(['uid' => 123]);
         $configuration = [];
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(false);
-
-        $subject = new LongTimeNoSeeDetector($context);
-        $result = $subject->detect($user, $configuration);
-
-        self::assertFalse($result);
-    }
-
-    public function testDetectReturnsFalseWhenLastLoginIsNull(): void
-    {
-        $user = $this->createMockUser(['uid' => 123]);
-        $configuration = [];
-
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn(null);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         self::assertFalse($result);
@@ -80,18 +57,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = [];
         $lastLogin = new DateTime('-366 days');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         self::assertTrue($result);
@@ -104,18 +76,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = [];
         $lastLogin = new DateTime('-180 days');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         self::assertFalse($result);
@@ -127,18 +94,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = ['thresholdDays' => 30];
         $lastLogin = new DateTime('-31 days');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         self::assertTrue($result);
@@ -151,18 +113,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = ['thresholdDays' => 30];
         $lastLogin = new DateTime('-29 days');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         self::assertFalse($result);
@@ -174,18 +131,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = ['thresholdDays' => 0];
         $lastLogin = new DateTime('-1 second');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         self::assertFalse($result); // 1 second is 0 days, not > 0
@@ -197,18 +149,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = ['thresholdDays' => '30'];
         $lastLogin = new DateTime('-31 days');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         self::assertTrue($result);
@@ -220,18 +167,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = ['thresholdDays' => 'invalid'];
         $lastLogin = new DateTime('-366 days');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         // Invalid value casts to 0, so 366 days > 0 = true
@@ -244,18 +186,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = ['thresholdDays' => 30];
         $lastLogin = new DateTime('-30 days');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         // 30 days is not > 30, so should be false
@@ -268,18 +205,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = ['thresholdDays' => 10 * 365];
         $lastLogin = new DateTime('-5 years');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->detect($user, $configuration);
 
         self::assertFalse($result);
@@ -287,8 +219,8 @@ final class LongTimeNoSeeDetectorTest extends TestCase
 
     public function testGetAdditionalDataReturnsEmptyArrayInitially(): void
     {
-        $context = $this->createMock(Context::class);
-        $subject = new LongTimeNoSeeDetector($context);
+        $repository = $this->createMock(LastLoginRepository::class);
+        $subject = new LongTimeNoSeeDetector($repository);
         self::assertSame([], $subject->getAdditionalData());
     }
 
@@ -297,13 +229,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $user = $this->createMockUser(['uid' => 123]);
         $configuration = [];
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(false);
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
+            ->willReturn(null);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $subject->detect($user, $configuration);
 
         self::assertSame([], $subject->getAdditionalData());
@@ -315,18 +247,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = ['thresholdDays' => 5];
         $lastLogin = new DateTime('-10 days');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $subject->detect($user, $configuration);
 
         $additionalData = $subject->getAdditionalData();
@@ -341,18 +268,13 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $configuration = ['thresholdDays' => 365];
         $lastLogin = new DateTime('-2 years');
 
-        $context = $this->createMock(Context::class);
-        $context->expects(self::once())
-            ->method('hasAspect')
-            ->with(Configuration::EXT_KEY)
-            ->willReturn(true);
-
-        $context->expects(self::once())
-            ->method('getPropertyFromAspect')
-            ->with(Configuration::EXT_KEY, 'last_login')
+        $repository = $this->createMock(LastLoginRepository::class);
+        $repository->expects(self::once())
+            ->method('findLastLogin')
+            ->with(123)
             ->willReturn($lastLogin);
 
-        $subject = new LongTimeNoSeeDetector($context);
+        $subject = new LongTimeNoSeeDetector($repository);
         $subject->detect($user, $configuration);
 
         $additionalData = $subject->getAdditionalData();
@@ -366,8 +288,8 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $user = $this->createMockUser(['uid' => 123, 'admin' => false]);
         $configuration = ['affectedUsers' => 'admins'];
 
-        $context = $this->createMock(Context::class);
-        $subject = new LongTimeNoSeeDetector($context);
+        $repository = $this->createMock(LastLoginRepository::class);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->shouldDetectForUser($user, $configuration);
 
         self::assertFalse($result);
@@ -378,8 +300,8 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $user = $this->createMockUser(['uid' => 123, 'admin' => true]);
         $configuration = ['affectedUsers' => 'admins'];
 
-        $context = $this->createMock(Context::class);
-        $subject = new LongTimeNoSeeDetector($context);
+        $repository = $this->createMock(LastLoginRepository::class);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->shouldDetectForUser($user, $configuration);
 
         self::assertTrue($result);
@@ -391,8 +313,8 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $user = $this->createMockUser(['uid' => 123]);
         $configuration = ['affectedUsers' => 'maintainers'];
 
-        $context = $this->createMock(Context::class);
-        $subject = new LongTimeNoSeeDetector($context);
+        $repository = $this->createMock(LastLoginRepository::class);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->shouldDetectForUser($user, $configuration);
 
         self::assertFalse($result);
@@ -404,8 +326,8 @@ final class LongTimeNoSeeDetectorTest extends TestCase
         $user = $this->createMockUser(['uid' => 123]);
         $configuration = ['affectedUsers' => 'maintainers'];
 
-        $context = $this->createMock(Context::class);
-        $subject = new LongTimeNoSeeDetector($context);
+        $repository = $this->createMock(LastLoginRepository::class);
+        $subject = new LongTimeNoSeeDetector($repository);
         $result = $subject->shouldDetectForUser($user, $configuration);
 
         self::assertTrue($result);
