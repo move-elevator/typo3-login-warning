@@ -17,6 +17,7 @@ use KonradMichalik\Ttt\Attribute\{FreezeTime, WithTypo3ConfVars};
 use MoveElevator\Typo3LoginWarning\Detector\{DetectorInterface, NewIpDetector};
 use MoveElevator\Typo3LoginWarning\Domain\Repository\IpLogRepository;
 use MoveElevator\Typo3LoginWarning\Service\GeolocationServiceInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -152,6 +153,34 @@ final class NewIpDetectorTest extends TestCase
         $result = $subject->detect($user, [], $request);
 
         self::assertTrue($result);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function identifierSourceProvider(): iterable
+    {
+        yield 'IPv6 privacy address reduced to /64 prefix' => ['2001:db8:1:2:a1b2:c3d4:e5f6:1234', '2001:db8:1:2::'];
+        yield 'another address of the same /64 prefix' => ['2001:0db8:0001:0002:ffff:ffff:ffff:ffff', '2001:db8:1:2::'];
+        yield 'IPv4 stays unchanged' => ['192.168.1.100', '192.168.1.100'];
+        yield 'IPv4-mapped IPv6 stays unchanged' => ['::ffff:192.168.1.100', '::ffff:192.168.1.100'];
+    }
+
+    #[DataProvider('identifierSourceProvider')]
+    public function testIdentifierHashIsBuiltFromNormalizedAddress(string $remoteAddress, string $hashedAddress): void
+    {
+        $key = 'test-encryption-key-for-phpunit';
+        $expectedHash = hash_hmac('sha256', '123:'.hash_hmac('sha256', $hashedAddress, $key), $key);
+
+        $ipLogRepository = $this->createMock(IpLogRepository::class);
+        $ipLogRepository
+            ->expects(self::once())
+            ->method('registerIdentifier')
+            ->with($expectedHash)
+            ->willReturn(true);
+
+        $subject = new NewIpDetector($ipLogRepository, null);
+        $subject->detect($this->createMockUser(['uid' => 123]), [], $this->createMockRequest($remoteAddress));
     }
 
     public function testDetectDoesNotFetchGeolocationWhenDisabled(): void

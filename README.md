@@ -82,7 +82,7 @@ Only an HMAC-SHA-256 hash of the user/IP combination is stored — never the raw
 An IP geolocation lookup and a device information check can be enabled to add more information to the notification email.
 
 > [!IMPORTANT]
-> Keep in mind, that this detector stores hashed IP addresses in the database table `tx_typo3loginwarning_iplog` to track known IPs.
+> Keep in mind, that this detector stores hashed IP addresses in the database table `tx_typo3loginwarning_iplog` to track known IPs. IPv6 addresses are reduced to their /64 prefix before hashing, so rotating privacy addresses of the same network do not trigger a warning each time. Upgrade note: hashes stored by earlier versions no longer match for IPv6 clients, so each IPv6 user gets one additional notification after the update.
 
 
 **Configuration Options:**
@@ -111,7 +111,7 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['typo3_login_warning']['hmacKey'] = 'your
 
 #### IP log cleanup
 
-The IP log table grows with every new (user, IP) combination — especially when clients use IPv6 privacy extensions with rotating addresses. To enforce a retention period, delete entries that have not been seen for a given number of days:
+The IP log table grows with every new (user, IP) combination — especially when clients change their IPv4 address often. To enforce a retention period, delete entries that have not been seen for a given number of days:
 
 ``` bash
 vendor/bin/typo3 typo3loginwarning:iplog:cleanup --days 365
