@@ -38,7 +38,7 @@ abstract class AbstractDetector implements DetectorInterface
 
         return match ($affectedUsers) {
             'admins' => (bool) ($userArray['admin'] ?? false),
-            'maintainers' => in_array((int) ($userArray['uid'] ?? 0), $GLOBALS['TYPO3_CONF_VARS']['SYS']['systemMaintainers'] ?? [], true),
+            'maintainers' => in_array((int) ($userArray['uid'] ?? 0), array_map(intval(...), $GLOBALS['TYPO3_CONF_VARS']['SYS']['systemMaintainers'] ?? []), true),
             default => true, // 'all'
         };
     }

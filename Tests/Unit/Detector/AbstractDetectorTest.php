@@ -69,6 +69,14 @@ final class AbstractDetectorTest extends TestCase
         self::assertFalse($this->subject->exposeShouldDetectForUser($userArray, ['affectedUsers' => 'maintainers']));
     }
 
+    #[WithTypo3ConfVars(['SYS' => ['systemMaintainers' => ['1', '2']]])]
+    public function testShouldDetectForUserReturnsTrueForSystemMaintainerWhenMaintainerListContainsStrings(): void
+    {
+        $userArray = $this->createUserArray(false, 1);
+
+        self::assertTrue($this->subject->exposeShouldDetectForUser($userArray, ['affectedUsers' => 'maintainers']));
+    }
+
     public function testShouldDetectForUserReturnsTrueWhenAffectedUsersIsAll(): void
     {
         $userArray = $this->createUserArray(false);
