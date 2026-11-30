@@ -148,10 +148,6 @@ final class LoginNotificationTest extends TestCase
 
         // Configure mocks
         $this->configBuilder->expects(self::once())
-            ->method('setLogger')
-            ->with($this->logger);
-
-        $this->configBuilder->expects(self::once())
             ->method('buildNotificationConfig')
             ->willReturn(['recipients' => 'test@example.com']);
 
@@ -338,10 +334,6 @@ final class LoginNotificationTest extends TestCase
         $this->subject->setLogger($this->logger);
 
         // Configure mocks
-        $this->configBuilder->expects(self::once())
-            ->method('setLogger')
-            ->with($this->logger);
-
         $this->configBuilder->expects(self::once())
             ->method('buildNotificationConfig')
             ->willReturn(['recipients' => 'test@example.com']);

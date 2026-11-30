@@ -33,6 +33,8 @@ $configuration
     ->ignoreErrorsOnPackage('typo3fluid/fluid', [ErrorType::UNUSED_DEPENDENCY])
     // The extension only works inside the TYPO3 backend login flow, no class reference is needed
     ->ignoreErrorsOnPackage('typo3/cms-backend', [ErrorType::UNUSED_DEPENDENCY])
+    // The upgrade wizard classes live in cms-install on TYPO3 12 and 13, on 14 they moved to cms-core
+    ->ignoreErrorsOnPackage('typo3/cms-install', [ErrorType::UNUSED_DEPENDENCY])
 ;
 
 return $configuration;
