@@ -31,6 +31,8 @@ $configuration
     ->ignoreErrorsOnPackage('mobiledetect/mobiledetectlib', [ErrorType::DEV_DEPENDENCY_IN_PROD])
     // Rendered through TYPO3's FluidEmail and the shipped Fluid templates, never referenced by class name
     ->ignoreErrorsOnPackage('typo3fluid/fluid', [ErrorType::UNUSED_DEPENDENCY])
+    // The extension only works inside the TYPO3 backend login flow, no class reference is needed
+    ->ignoreErrorsOnPackage('typo3/cms-backend', [ErrorType::UNUSED_DEPENDENCY])
 ;
 
 return $configuration;
