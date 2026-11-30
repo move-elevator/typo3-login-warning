@@ -28,10 +28,4 @@ class Configuration
     {
         $GLOBALS['TYPO3_CONF_VARS']['MAIL']['templateRootPaths'][500] = 'EXT:'.self::EXT_KEY.'/Resources/Private/Templates/Email';
     }
-
-    public static function registerHmacKey(): void
-    {
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][self::EXT_KEY]['hmacKey'] ??=
-            (string) ($GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey'] ?? '');
-    }
 }
