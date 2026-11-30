@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace MoveElevator\Typo3LoginWarning\Tests\Unit\Detector;
 
-use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
+use KonradMichalik\Ttt\Attribute\{FreezeTime, WithTypo3ConfVars};
 use MoveElevator\Typo3LoginWarning\Detector\{DetectorInterface, NewIpDetector};
 use MoveElevator\Typo3LoginWarning\Domain\Repository\IpLogRepository;
 use MoveElevator\Typo3LoginWarning\Service\GeolocationServiceInterface;
@@ -28,6 +28,7 @@ use RuntimeException;
  * @license GPL-2.0-or-later
  */
 #[WithTypo3ConfVars(['SYS' => ['encryptionKey' => 'test-encryption-key-for-phpunit']])]
+#[FreezeTime('now')]
 final class NewIpDetectorTest extends TestCase
 {
     protected function setUp(): void
