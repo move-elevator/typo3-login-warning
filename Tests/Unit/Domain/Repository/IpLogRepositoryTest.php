@@ -15,6 +15,7 @@ namespace MoveElevator\Typo3LoginWarning\Tests\Unit\Domain\Repository;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Result;
+use KonradMichalik\Ttt\Attribute\FreezeTime;
 use MoveElevator\Typo3LoginWarning\Domain\Repository\IpLogRepository;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +31,7 @@ use function is_int;
  * @author Konrad Michalik <km@move-elevator.de>
  * @license GPL-2.0-or-later
  */
+#[FreezeTime('now')]
 final class IpLogRepositoryTest extends TestCase
 {
     private Connection&MockObject $connection;
