@@ -54,42 +54,10 @@ final class ConfigurationTest extends TestCase
     }
 
     #[WithTypo3ConfVars(['SYS' => ['encryptionKey' => 'test-encryption-key-12345']])] // gitleaks:allow
-    public function testRegisterHmacKeyUsesEncryptionKeyWhenNotSet(): void
+    public function testExtLocalconfDoesNotCopyEncryptionKeyIntoExtConf(): void
     {
-        unset($GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][Configuration::EXT_KEY]['hmacKey']);
+        require __DIR__.'/../../ext_localconf.php';
 
-        Configuration::registerHmacKey();
-
-        self::assertSame(
-            'test-encryption-key-12345',
-            $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][Configuration::EXT_KEY]['hmacKey'],
-        );
-    }
-
-    #[WithTypo3ConfVars([
-        'SYS' => ['encryptionKey' => 'test-encryption-key-12345'], // gitleaks:allow
-        'EXTCONF' => [Configuration::EXT_KEY => ['hmacKey' => 'existing-hmac-key']],
-    ])]
-    public function testRegisterHmacKeyDoesNotOverwriteExistingKey(): void
-    {
-        Configuration::registerHmacKey();
-
-        self::assertSame(
-            'existing-hmac-key',
-            $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][Configuration::EXT_KEY]['hmacKey'],
-        );
-    }
-
-    public function testRegisterHmacKeyUsesEmptyStringWhenEncryptionKeyNotSet(): void
-    {
-        unset($GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey']);
-        unset($GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][Configuration::EXT_KEY]['hmacKey']);
-
-        Configuration::registerHmacKey();
-
-        self::assertSame(
-            '',
-            $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][Configuration::EXT_KEY]['hmacKey'],
-        );
+        self::assertArrayNotHasKey('hmacKey', $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][Configuration::EXT_KEY] ?? []);
     }
 }
