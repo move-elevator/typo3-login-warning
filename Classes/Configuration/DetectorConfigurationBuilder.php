@@ -64,8 +64,14 @@ class DetectorConfigurationBuilder implements LoggerAwareInterface
 
     public function isActive(string $detectorClass): bool
     {
-        $extensionConfiguration = $this->getExtensionConfiguration();
         $prefix = $this->getConfigPrefix($detectorClass);
+
+        // A detector without a config prefix is a custom one, registered via its DI tag as an explicit opt-in.
+        if ('' === $prefix) {
+            return true;
+        }
+
+        $extensionConfiguration = $this->getExtensionConfiguration();
 
         return (bool) ($extensionConfiguration[$prefix]['active'] ?? false);
     }

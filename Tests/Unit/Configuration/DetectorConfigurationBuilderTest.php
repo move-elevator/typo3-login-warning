@@ -17,9 +17,10 @@ use Exception;
 use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
 use MoveElevator\Typo3LoginWarning\Configuration;
 use MoveElevator\Typo3LoginWarning\Configuration\DetectorConfigurationBuilder;
-use MoveElevator\Typo3LoginWarning\Detector\{LongTimeNoSeeDetector, NewIpDetector, OutOfOfficeDetector};
+use MoveElevator\Typo3LoginWarning\Detector\{AbstractDetector, LongTimeNoSeeDetector, NewIpDetector, OutOfOfficeDetector};
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
@@ -76,6 +77,23 @@ final class DetectorConfigurationBuilderTest extends TestCase
             ->willReturn([]);
 
         self::assertFalse($this->subject->isActive(NewIpDetector::class));
+    }
+
+    public function testIsActiveReturnsTrueForCustomDetectorWithoutConfigPrefix(): void
+    {
+        $this->extensionConfiguration
+            ->method('get')
+            ->with(Configuration::EXT_KEY)
+            ->willReturn(['newIp' => ['active' => false]]);
+
+        $customDetector = new class extends AbstractDetector {
+            public function detect(array $userArray, array $configuration = [], ?ServerRequestInterface $request = null): bool
+            {
+                return true;
+            }
+        };
+
+        self::assertTrue($this->subject->isActive($customDetector::class));
     }
 
     public function testGetExtensionConfigurationHandlesException(): void

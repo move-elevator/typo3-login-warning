@@ -128,6 +128,9 @@ If `Fetch Geolocation` is enabled, the extension will use the [ip-api.com](https
 > [!TIP]
 > You can implement your own geolocation service by implementing the `GeolocationServiceInterface` and registering it in the DI container.
 
+> [!NOTE]
+> Custom detectors are always active once registered. They have no extension configuration entry, so the `Active` toggle only applies to the built-in detectors.
+
 ```yaml
 services:
   MoveElevator\Typo3LoginWarning\Service\GeolocationServiceInterface:
