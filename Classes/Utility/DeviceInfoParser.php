@@ -15,6 +15,8 @@ namespace MoveElevator\Typo3LoginWarning\Utility;
 
 use Detection\Exception\MobileDetectException;
 use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use function class_exists;
 use function date;
@@ -59,7 +61,7 @@ final class DeviceInfoParser
                 '%s %s',
                 $GLOBALS['TYPO3_CONF_VARS']['SYS']['ddmmyy'] ?? 'Y-m-d',
                 $GLOBALS['TYPO3_CONF_VARS']['SYS']['hhmm'] ?? 'H:i',
-            )),
+            ), GeneralUtility::makeInstance(Context::class)->getAspect('date')->getDateTime()->getTimestamp()),
         ];
     }
 
