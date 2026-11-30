@@ -49,7 +49,7 @@ Inside `Tests/CGL` the same scripts exist as Composer scripts (`lint`, `fix`, `s
 
 - PHP CS Fixer, config in `Tests/CGL/.php-cs-fixer.php`
 - PHPStan level 8 with the `konradmichalik/phpstan-typo3-preset`, config in `Tests/CGL/phpstan.neon`
-- Dead code detection (`shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code`) and `konradmichalik/ttt-phpstan` run as part of PHPStan. Public API that has no caller in the repository (PSR-14 events, interfaces for extension authors) is marked `@api` in its PHPDoc, anything else unused is deleted
+- Dead code detection (`shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code`) and the `ttt.directGlobalState` rule shipped with `konradmichalik/ttt` run as part of PHPStan. Public API that has no caller in the repository (PSR-14 events, interfaces for extension authors) is marked `@api` in its PHPDoc, anything else unused is deleted
 - Rector, config in `Tests/CGL/rector.php`
 - `composer-dependency-analyser` and `composer normalize` for Composer files
 - EditorConfig is enforced (`ec --git-only`)
