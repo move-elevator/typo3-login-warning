@@ -59,7 +59,6 @@ class IpApiGeolocationService implements GeolocationServiceInterface, LoggerAwar
             if (200 !== $response->getStatusCode()) {
                 $this->logger?->warning('IP geolocation API returned non-200 status', [
                     'statusCode' => $response->getStatusCode(),
-                    'ipAddress' => $ipAddress,
                 ]);
 
                 return null;
@@ -69,8 +68,7 @@ class IpApiGeolocationService implements GeolocationServiceInterface, LoggerAwar
 
             if (!is_array($data) || ($data['status'] ?? '') !== 'success') {
                 $this->logger?->info('IP geolocation API returned unsuccessful response', [
-                    'response' => $data,
-                    'ipAddress' => $ipAddress,
+                    'message' => $data['message'] ?? null,
                 ]);
 
                 return null;
@@ -82,22 +80,19 @@ class IpApiGeolocationService implements GeolocationServiceInterface, LoggerAwar
             ];
         } catch (ClientExceptionInterface $e) {
             $this->logger?->warning('Failed to fetch IP geolocation data', [
-                'exception' => $e->getMessage(),
-                'ipAddress' => $ipAddress,
+                'exception' => str_replace($ipAddress, '[redacted]', $e->getMessage()),
             ]);
 
             return null;
         } catch (JsonException $e) {
             $this->logger?->warning('Failed to decode IP geolocation response', [
                 'exception' => $e->getMessage(),
-                'ipAddress' => $ipAddress,
             ]);
 
             return null;
         } catch (Throwable $e) {
             $this->logger?->error('Unexpected error during IP geolocation lookup', [
-                'exception' => $e->getMessage(),
-                'ipAddress' => $ipAddress,
+                'exception' => str_replace($ipAddress, '[redacted]', $e->getMessage()),
             ]);
 
             return null;
