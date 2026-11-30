@@ -373,23 +373,27 @@ final class NewIpDetectorTest extends TestCase
         self::assertStringContainsString('Windows', $additionalData['deviceInfo']['os']);
     }
 
-    public function testDetectDoesNotAddDeviceInfoWhenRequestIsNull(): void
+    public function testDetectReturnsFalseWithoutRequest(): void
     {
-        $user = $this->createMockUser(['uid' => 123]);
-        $configuration = ['includeDeviceInfo' => true];
-
         $ipLogRepository = $this->createMock(IpLogRepository::class);
-        $ipLogRepository->expects(self::once())
-            ->method('registerIdentifier')
-            ->willReturn(true);
+        $ipLogRepository->expects(self::never())->method('registerIdentifier');
 
         $subject = new NewIpDetector($ipLogRepository, null);
-        $result = $subject->detect($user, $configuration, null);
+        $result = $subject->detect($this->createMockUser(['uid' => 123]), ['includeDeviceInfo' => true], null);
 
-        self::assertTrue($result);
+        self::assertFalse($result);
+        self::assertSame([], $subject->getAdditionalData());
+    }
 
-        $additionalData = $subject->getAdditionalData();
-        self::assertArrayNotHasKey('deviceInfo', $additionalData);
+    public function testDetectReturnsFalseWhenRemoteAddressIsEmpty(): void
+    {
+        $ipLogRepository = $this->createMock(IpLogRepository::class);
+        $ipLogRepository->expects(self::never())->method('registerIdentifier');
+
+        $subject = new NewIpDetector($ipLogRepository, null);
+        $result = $subject->detect($this->createMockUser(['uid' => 123]), [], $this->createMockRequest(''));
+
+        self::assertFalse($result);
     }
 
     public function testDetectDoesNotAddDeviceInfoWhenUserAgentIsEmpty(): void
