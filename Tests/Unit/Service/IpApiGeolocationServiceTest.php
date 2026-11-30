@@ -212,13 +212,33 @@ class IpApiGeolocationServiceTest extends TestCase
             ->method('warning')
             ->with(
                 'Failed to fetch IP geolocation data',
-                self::callback(static fn (array $context): bool => 'Network error' === $context['exception']
-                    && '8.8.8.8' === $context['ipAddress']),
+                ['exception' => 'Network error'],
             );
 
         $result = $this->subject->getLocationData('8.8.8.8');
 
         self::assertNull($result);
+    }
+
+    public function testGetLocationDataRedactsIpAddressInClientExceptionMessage(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $this->subject->setLogger($logger);
+
+        $exception = new class('cURL error 28: Operation timed out for http://ip-api.com/json/8.8.8.8') extends Exception implements ClientExceptionInterface {};
+
+        $this->requestFactory
+            ->method('request')
+            ->willThrowException($exception);
+
+        $logger->expects(self::once())
+            ->method('warning')
+            ->with(
+                'Failed to fetch IP geolocation data',
+                ['exception' => 'cURL error 28: Operation timed out for http://ip-api.com/json/[redacted]'],
+            );
+
+        $this->subject->getLocationData('8.8.8.8');
     }
 
     public function testGetLocationDataLogsWarningOnJsonException(): void
@@ -241,8 +261,7 @@ class IpApiGeolocationServiceTest extends TestCase
             ->method('warning')
             ->with(
                 'Failed to decode IP geolocation response',
-                self::callback(static fn (array $context): bool => 'Invalid JSON' === $context['exception']
-                    && '8.8.8.8' === $context['ipAddress']),
+                ['exception' => 'Invalid JSON'],
             );
 
         $result = $this->subject->getLocationData('8.8.8.8');
@@ -263,13 +282,31 @@ class IpApiGeolocationServiceTest extends TestCase
             ->method('error')
             ->with(
                 'Unexpected error during IP geolocation lookup',
-                self::callback(static fn (array $context): bool => 'Unexpected error' === $context['exception']
-                    && '8.8.8.8' === $context['ipAddress']),
+                ['exception' => 'Unexpected error'],
             );
 
         $result = $this->subject->getLocationData('8.8.8.8');
 
         self::assertNull($result);
+    }
+
+    public function testGetLocationDataRedactsIpAddressInUnexpectedExceptionMessage(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $this->subject->setLogger($logger);
+
+        $this->requestFactory
+            ->method('request')
+            ->willThrowException(new RuntimeException('Lookup failed for 8.8.8.8'));
+
+        $logger->expects(self::once())
+            ->method('error')
+            ->with(
+                'Unexpected error during IP geolocation lookup',
+                ['exception' => 'Lookup failed for [redacted]'],
+            );
+
+        $this->subject->getLocationData('8.8.8.8');
     }
 
     public function testGetLocationDataLogsWarningOnNon200Status(): void
@@ -288,15 +325,35 @@ class IpApiGeolocationServiceTest extends TestCase
             ->method('warning')
             ->with(
                 'IP geolocation API returned non-200 status',
-                [
-                    'statusCode' => 429,
-                    'ipAddress' => '8.8.8.8',
-                ],
+                ['statusCode' => 429],
             );
 
         $result = $this->subject->getLocationData('8.8.8.8');
 
         self::assertNull($result);
+    }
+
+    public function testGetLocationDataLogsNullMessageOnNonObjectResponse(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $this->subject->setLogger($logger);
+
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('getContents')->willReturn('"unexpected"');
+
+        $response = $this->createMock(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getBody')->willReturn($stream);
+
+        $this->requestFactory
+            ->method('request')
+            ->willReturn($response);
+
+        $logger->expects(self::once())
+            ->method('info')
+            ->with('IP geolocation API returned unsuccessful response', ['message' => null]);
+
+        self::assertNull($this->subject->getLocationData('8.8.8.8'));
     }
 
     public function testGetLocationDataLogsInfoOnUnsuccessfulResponse(): void
@@ -307,6 +364,7 @@ class IpApiGeolocationServiceTest extends TestCase
         $responseData = [
             'status' => 'fail',
             'message' => 'private range',
+            'query' => '192.168.1.1',
         ];
 
         $stream = $this->createMock(StreamInterface::class);
@@ -324,10 +382,7 @@ class IpApiGeolocationServiceTest extends TestCase
             ->method('info')
             ->with(
                 'IP geolocation API returned unsuccessful response',
-                [
-                    'response' => $responseData,
-                    'ipAddress' => '192.168.1.1',
-                ],
+                ['message' => 'private range'],
             );
 
         $result = $this->subject->getLocationData('192.168.1.1');

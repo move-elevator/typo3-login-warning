@@ -103,6 +103,9 @@ An IP geolocation lookup and a device information check can be enabled to add mo
 > `127.0.0.1` is whitelisted by default, so local logins never trigger this detector. Replace the whitelist value to change that.
 
 > [!NOTE]
+> A login whose client IP cannot be determined never triggers this detector, and no hash is stored for it.
+
+> [!NOTE]
 > IP address hashing requires an HMAC key. The extension automatically uses TYPO3's `$GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey']` as fallback. Setting a dedicated random key is recommended so the stored hashes are not tied to the global encryption key. Note that changing the key invalidates all stored hashes — every known IP will trigger one new-IP notification again.
 
 ```php

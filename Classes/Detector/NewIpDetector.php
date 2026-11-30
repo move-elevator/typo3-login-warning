@@ -48,6 +48,10 @@ class NewIpDetector extends AbstractDetector
     {
         $rawIpAddress = $this->resolveRemoteAddress($request);
 
+        if ('' === $rawIpAddress) {
+            return false;
+        }
+
         if (
             array_key_exists('whitelist', $configuration)
             && is_array($configuration['whitelist'])
