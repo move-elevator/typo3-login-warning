@@ -145,6 +145,7 @@ class DetectorConfigurationBuilder implements LoggerAwareInterface
     {
         return [
             'fetchGeolocation' => (bool) ($config['fetchGeolocation'] ?? false),
+            'includeDeviceInfo' => (bool) ($config['includeDeviceInfo'] ?? true),
             'affectedUsers' => $config['affectedUsers'] ?? 'all',
             'notificationReceiver' => $config['notificationReceiver'] ?? 'recipients',
             'whitelist' => $this->parseCommaSeparatedList($config['whitelist'] ?? '127.0.0.1'),

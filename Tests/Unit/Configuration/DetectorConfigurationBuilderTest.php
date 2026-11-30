@@ -130,6 +130,7 @@ final class DetectorConfigurationBuilderTest extends TestCase
 
         self::assertSame([
             'fetchGeolocation' => false,
+            'includeDeviceInfo' => true,
             'affectedUsers' => 'all',
             'notificationReceiver' => 'recipients',
             'whitelist' => ['127.0.0.1'],
@@ -145,6 +146,7 @@ final class DetectorConfigurationBuilderTest extends TestCase
                 'newIp' => [
                     'active' => true,
                     'fetchGeolocation' => true,
+                    'includeDeviceInfo' => false,
                     'affectedUsers' => 'admins',
                     'notificationReceiver' => 'both',
                     'whitelist' => '192.168.1.1, 10.0.0.1',
@@ -155,6 +157,7 @@ final class DetectorConfigurationBuilderTest extends TestCase
 
         self::assertSame([
             'fetchGeolocation' => true,
+            'includeDeviceInfo' => false,
             'affectedUsers' => 'admins',
             'notificationReceiver' => 'both',
             'whitelist' => ['192.168.1.1', '10.0.0.1'],
@@ -336,6 +339,7 @@ final class DetectorConfigurationBuilderTest extends TestCase
         // Should get defaults from buildNewIpConfig
         self::assertSame([
             'fetchGeolocation' => false,
+            'includeDeviceInfo' => true,
             'affectedUsers' => 'all',
             'notificationReceiver' => 'recipients',
             'whitelist' => ['127.0.0.1'],
@@ -354,6 +358,7 @@ final class DetectorConfigurationBuilderTest extends TestCase
 
         self::assertSame([
             'fetchGeolocation' => false,
+            'includeDeviceInfo' => true,
             'affectedUsers' => 'all',
             'notificationReceiver' => 'recipients',
             'whitelist' => ['127.0.0.1'],
