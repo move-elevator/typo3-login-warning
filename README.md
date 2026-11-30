@@ -97,6 +97,12 @@ An IP geolocation lookup and a device information check can be enabled to add mo
 | **Notification Receiver** | Who should receive the notification: `Email Recipients`, `Logged-In User`, `Both` | `Email Recipients` |
 
 > [!NOTE]
+> Behind a reverse proxy or load balancer, set `$GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxyIP']` correctly. Otherwise TYPO3 reports the proxy address as the client IP, all logins share that single IP and only the first login triggers a notification.
+
+> [!NOTE]
+> `127.0.0.1` is whitelisted by default, so local logins never trigger this detector. Replace the whitelist value to change that.
+
+> [!NOTE]
 > IP address hashing requires an HMAC key. The extension automatically uses TYPO3's `$GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey']` as fallback. Setting a dedicated random key is recommended so the stored hashes are not tied to the global encryption key. Note that changing the key invalidates all stored hashes — every known IP will trigger one new-IP notification again.
 
 ```php
