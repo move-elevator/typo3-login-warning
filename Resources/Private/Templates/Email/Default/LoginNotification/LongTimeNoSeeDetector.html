@@ -2,7 +2,6 @@
 <f:section name="Subject">{prefix} Login at "{typo3.sitename}" after a long time</f:section>
 <f:section name="Title">{headline}</f:section>
 <f:section name="Main">
-    <h4>{introduction}</h4>
     <f:if condition="{isUserNotification}">
         <f:then>
             <p>You logged in again <strong>after a long time</strong> ({daysSinceLastLogin} days) at the site "{typo3.sitename}". Welcome back!</p>
