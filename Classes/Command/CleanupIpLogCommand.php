@@ -18,6 +18,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\{InputInterface, InputOption};
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use TYPO3\CMS\Core\Context\Context;
 
 use function sprintf;
 
@@ -31,8 +32,10 @@ final class CleanupIpLogCommand extends Command
 {
     private const SECONDS_PER_DAY = 86400;
 
-    public function __construct(private readonly IpLogRepository $ipLogRepository)
-    {
+    public function __construct(
+        private readonly IpLogRepository $ipLogRepository,
+        private readonly Context $context = new Context(),
+    ) {
         parent::__construct();
     }
 
@@ -56,7 +59,7 @@ final class CleanupIpLogCommand extends Command
             return Command::FAILURE;
         }
 
-        $threshold = time() - $days * self::SECONDS_PER_DAY;
+        $threshold = $this->context->getAspect('date')->getDateTime()->getTimestamp() - $days * self::SECONDS_PER_DAY;
 
         if (true === $input->getOption('dry-run')) {
             $missing = $this->ipLogRepository->countEntriesWithMissingTimestamp();

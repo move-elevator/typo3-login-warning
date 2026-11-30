@@ -120,7 +120,7 @@ class NewIpDetector extends AbstractDetector
         }
 
         if ('' === $key) {
-            throw new RuntimeException('No HMAC key configured for login warning extension. Please set $GLOBALS[\'TYPO3_CONF_VARS\'][\'EXTCONF\'][\'typo3_login_warning\'][\'hmacKey\'] or ensure $GLOBALS[\'TYPO3_CONF_VARS\'][\'SYS\'][\'encryptionKey\'] is set.', 8700213462);
+            throw new RuntimeException('No HMAC key configured for login warning extension. Please set $GLOBALS[\'TYPO3_CONF_VARS\'][\'EXTCONF\'][\'typo3_login_warning\'][\'hmacKey\'] or ensure $GLOBALS[\'TYPO3_CONF_VARS\'][\'SYS\'][\'encryptionKey\'] is set.', 1764700001);
         }
 
         return $key;

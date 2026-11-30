@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace MoveElevator\Typo3LoginWarning\Tests\Unit\Utility;
 
-use KonradMichalik\Ttt\Attribute\WithTypo3ConfVars;
+use KonradMichalik\Ttt\Attribute\{FreezeTime, WithTypo3ConfVars};
 use MoveElevator\Typo3LoginWarning\Utility\DeviceInfoParser;
 use PHPUnit\Framework\Attributes\{DataProvider, Test};
 use PHPUnit\Framework\TestCase;
@@ -26,6 +26,7 @@ use ReflectionClass;
  * @author Konrad Michalik <km@move-elevator.de>
  * @license GPL-2.0-or-later
  */
+#[FreezeTime('now')]
 final class DeviceInfoParserTest extends TestCase
 {
     #[Test]

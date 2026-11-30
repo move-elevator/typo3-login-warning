@@ -140,6 +140,8 @@ Detects logins after a long period of inactivity (default: 365 days).
 
 > The user "admin" logged in again after a long time (643 days) at the site "EXT:typo3-login-warning Dev Environment".
 
+The last completed login of each user is stored in the table `tx_typo3loginwarning_lastlogin` (updated also when the login finishes with multi-factor authentication). Run the database schema update after upgrading. A user without a stored login, such as the first login after the upgrade, never triggers this detector.
+
 **Configuration Options:**
 
 | Setting | Description | Default |
