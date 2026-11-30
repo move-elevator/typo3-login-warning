@@ -16,6 +16,7 @@ namespace MoveElevator\Typo3LoginWarning\Domain\Repository;
 use DateTime;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 /**
@@ -32,7 +33,10 @@ class LastLoginRepository
 {
     private const TABLE_NAME = 'tx_typo3loginwarning_lastlogin';
 
-    public function __construct(private readonly ConnectionPool $connectionPool) {}
+    public function __construct(
+        private readonly ConnectionPool $connectionPool,
+        private readonly Context $context = new Context(),
+    ) {}
 
     /**
      * @throws Exception
@@ -60,7 +64,7 @@ class LastLoginRepository
     public function registerLogin(int $userId): void
     {
         $connection = $this->connectionPool->getConnectionForTable(self::TABLE_NAME);
-        $now = time();
+        $now = $this->context->getAspect('date')->getDateTime()->getTimestamp();
 
         $affectedRows = $connection->update(
             self::TABLE_NAME,
