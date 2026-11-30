@@ -161,10 +161,13 @@ Detects logins outside defined working hours, holidays, or vacation periods. Sup
 |---------|-------------|--------------------------------|
 | **Active** | Enable Out Of Office detector | `false`                        |
 | **Working Hours** | JSON configuration for working hours. Supports shortcuts: `workday` (Mon-Fri), `weekend` (Sat-Sun). Also supports multiple time ranges per day for lunch breaks. Examples: `{"workday":["09:00","17:00"]}`, `{"workday":["09:00","17:00"],"weekend":["10:00","14:00"]}`, `{"workday":["09:00","17:00"],"friday":["09:00","15:00"]}`, `{"monday":[["09:00","12:00"],["13:00","17:00"]]}` | Business hours (06-20) Mon-Fri |
-| **Timezone** | Timezone for working hours | `UTC`                          |
+| **Timezone** | Timezone for working hours. Empty uses the TYPO3 default timezone (`SYS/phpTimeZone`), then `UTC` | Empty                          |
 | **Blocked Periods** | Comma-separated list of blocked days or periods. Formats: Full date (`2025-12-25`), recurring date (`12-25`), date range (`2025-07-15:2025-07-30`), recurring range (`12-20:01-05`). Example: `12-25,01-01,2025-07-15:2025-07-30` | Empty                          |
 | **Affected Users** | Which users should trigger this detector: `All Users`, `Only Admins`, `Only System Maintainers` | `All Users` |
 | **Notification Receiver** | Who should receive the notification: `Email Recipients`, `Logged-In User`, `Both` | `Email Recipients` |
+
+> [!NOTE]
+> Upgrade note: the timezone used to default to `UTC`. An empty timezone now falls back to the TYPO3 default timezone (`SYS/phpTimeZone`). Installations that relied on the old default and use a different `SYS/phpTimeZone` must set `UTC` explicitly to keep the working hours unchanged. Times in the working hours JSON are normalized to `HH:MM`, and invalid JSON or invalid times are logged as warning.
 
 ### Custom Detectors
 

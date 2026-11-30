@@ -514,4 +514,88 @@ final class DetectorConfigurationBuilderTest extends TestCase
             'monday' => [['09:00', '12:00'], ['13:00', '17:00']],
         ], $result['workingHours']);
     }
+
+    #[WithTypo3ConfVars(['SYS' => ['phpTimeZone' => 'Europe/Berlin']])]
+    public function testBuildOutOfOfficeConfigFallsBackToPhpTimeZoneWhenTimezoneIsEmpty(): void
+    {
+        $this->extensionConfiguration
+            ->method('get')
+            ->willReturn(['outOfOffice' => ['active' => true, 'timezone' => '']]);
+
+        self::assertSame('Europe/Berlin', $this->subject->build(OutOfOfficeDetector::class)['timezone']);
+    }
+
+    #[WithTypo3ConfVars(['SYS' => ['phpTimeZone' => '']])]
+    public function testBuildOutOfOfficeConfigFallsBackToUtcWhenNoTimezoneIsConfigured(): void
+    {
+        $this->extensionConfiguration
+            ->method('get')
+            ->willReturn(['outOfOffice' => ['active' => true, 'timezone' => '']]);
+
+        self::assertSame('UTC', $this->subject->build(OutOfOfficeDetector::class)['timezone']);
+    }
+
+    public function testBuildOutOfOfficeConfigLogsWarningAndUsesDefaultsForInvalidJson(): void
+    {
+        $this->extensionConfiguration
+            ->method('get')
+            ->willReturn(['outOfOffice' => ['active' => true, 'workingHours' => '{"workday":["09:00",']]);
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning');
+        $this->subject->setLogger($logger);
+
+        $result = $this->subject->build(OutOfOfficeDetector::class);
+
+        self::assertSame(['06:00', '20:00'], $result['workingHours']['monday']);
+    }
+
+    public function testBuildOutOfOfficeConfigNormalizesTimesToTwoDigitHours(): void
+    {
+        $this->extensionConfiguration
+            ->method('get')
+            ->willReturn(['outOfOffice' => [
+                'active' => true,
+                'workingHours' => '{"monday":["6:00","20:00"],"tuesday":[["9:30","12:00"],["13:00","17:00"]]}',
+            ]]);
+
+        $result = $this->subject->build(OutOfOfficeDetector::class);
+
+        self::assertSame([
+            'monday' => ['06:00', '20:00'],
+            'tuesday' => [['09:30', '12:00'], ['13:00', '17:00']],
+        ], $result['workingHours']);
+    }
+
+    public function testBuildOutOfOfficeConfigDropsDayWithInvalidTimeAndLogsWarning(): void
+    {
+        $this->extensionConfiguration
+            ->method('get')
+            ->willReturn(['outOfOffice' => [
+                'active' => true,
+                'workingHours' => '{"monday":["25:00","17:00"],"friday":["09:00","15:00"]}',
+            ]]);
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning');
+        $this->subject->setLogger($logger);
+
+        $result = $this->subject->build(OutOfOfficeDetector::class);
+
+        self::assertSame(['friday' => ['09:00', '15:00']], $result['workingHours']);
+    }
+
+    public function testBuildOutOfOfficeConfigUsesDefaultHoursWhenAllDaysAreInvalid(): void
+    {
+        $this->extensionConfiguration
+            ->method('get')
+            ->willReturn(['outOfOffice' => [
+                'active' => true,
+                'workingHours' => '{"workday":["25:00","17:00"]}',
+            ]]);
+
+        $result = $this->subject->build(OutOfOfficeDetector::class);
+
+        self::assertSame(['06:00', '20:00'], $result['workingHours']['monday']);
+    }
 }

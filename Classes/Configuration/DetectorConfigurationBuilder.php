@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace MoveElevator\Typo3LoginWarning\Configuration;
 
 use Exception;
+use JsonException;
 use MoveElevator\Typo3LoginWarning\Configuration;
 use MoveElevator\Typo3LoginWarning\Detector\{LongTimeNoSeeDetector, NewIpDetector, OutOfOfficeDetector};
+use MoveElevator\Typo3LoginWarning\Utility\WorkingHoursNormalizer;
 use Psr\Log\{LoggerAwareInterface, LoggerAwareTrait};
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 
@@ -165,7 +167,7 @@ class DetectorConfigurationBuilder implements LoggerAwareInterface
     private function buildOutOfOfficeConfig(array $config): array
     {
         $result = [
-            'timezone' => $config['timezone'] ?? $GLOBALS['TYPO3_CONF_VARS']['SYS']['phpTimeZone'] ?? 'UTC',
+            'timezone' => $this->resolveTimezone($config),
             'affectedUsers' => $config['affectedUsers'] ?? 'all',
             'notificationReceiver' => $config['notificationReceiver'] ?? 'recipients',
         ];
@@ -178,15 +180,40 @@ class DetectorConfigurationBuilder implements LoggerAwareInterface
 
     /**
      * @param array<string, mixed> $config
+     */
+    private function resolveTimezone(array $config): string
+    {
+        foreach ([$config['timezone'] ?? null, $GLOBALS['TYPO3_CONF_VARS']['SYS']['phpTimeZone'] ?? null] as $timezone) {
+            if (is_string($timezone) && '' !== $timezone) {
+                return $timezone;
+            }
+        }
+
+        return 'UTC';
+    }
+
+    /**
+     * @param array<string, mixed> $config
      *
      * @return array<string, array<int, string>|array<int, array<int, string>>>
      */
     private function parseWorkingHours(array $config): array
     {
         if (isset($config['workingHours']) && is_string($config['workingHours']) && '' !== $config['workingHours']) {
-            $workingHours = json_decode($config['workingHours'], true);
+            try {
+                $workingHours = json_decode($config['workingHours'], true, 512, \JSON_THROW_ON_ERROR);
+            } catch (JsonException $exception) {
+                $workingHours = null;
+                $this->logger?->warning('Working hours are not valid JSON, using default hours: {message}', [
+                    'message' => $exception->getMessage(),
+                ]);
+            }
             if (is_array($workingHours)) {
-                return $this->expandWorkingHoursShortcuts($workingHours);
+                $normalized = WorkingHoursNormalizer::normalize($this->expandWorkingHoursShortcuts($workingHours), $this->logger);
+                // An empty result would disable the working hours check, so fall back to the defaults instead.
+                if ([] !== $normalized || [] === $workingHours) {
+                    return $normalized;
+                }
             }
         }
 
