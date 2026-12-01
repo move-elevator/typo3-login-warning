@@ -54,6 +54,8 @@ Inside `Tests/CGL` the same scripts exist as Composer scripts (`lint`, `fix`, `s
 - `composer-dependency-analyser` and `composer normalize` for Composer files
 - EditorConfig is enforced (`ec --git-only`)
 - The `cgl` GitHub workflow runs the checks on every push
+- Read the current time from the TYPO3 date aspect. `CleanupIpLogCommand` and `IpLogRepository` take `Context $context = new Context()` as last constructor argument, the static `DeviceInfoParser` resolves it with `GeneralUtility::makeInstance(Context::class)`. `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/` by `konradmichalik/phpstan-typo3-preset`, tests are exempt. Tests that reach this code need `#[FreezeTime('now')]` from `konradmichalik/ttt`, otherwise TYPO3 reports `Undefined global variable $EXEC_TIME`
+- Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
 
 ## Git workflow
 
