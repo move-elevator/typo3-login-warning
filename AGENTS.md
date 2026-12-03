@@ -61,6 +61,7 @@ Inside `Tests/CGL` the same scripts exist as Composer scripts (`lint`, `fix`, `s
 
 - Branch from `main`, open a pull request
 - Commit format: `<type>: <description>` with type `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf` or `ci`
+- The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, the rest is Changed. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
 - One commit per logical change, single line message
 - No co-author trailers
 - Never skip hooks (`--no-verify`)
