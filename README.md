@@ -91,6 +91,8 @@ An IP geolocation lookup and a device information check can be enabled to add mo
 |---------|-------------|-------------|
 | **Active** | Enable New IP detector | `true`      |
 | **Fetch Geolocation** | Enable IP geolocation lookup (opt-in, see [Geolocation](#geolocation)) | `false`     |
+| **Geolocation Service** | Service for the geolocation lookup: `ip-api.com` or `InternetData` | `ip-api.com` |
+| **InternetData API Key** | Optional key for InternetData, which adds the city on a paid plan | (empty)     |
 | **Include Device Information** | Include browser and OS information in notification emails | `true`      |
 | **IP Whitelist** | Comma-separated list of whitelisted IPs/networks (supports CIDR notation like `192.168.1.0/24`) | `127.0.0.1` |
 | **Affected Users** | Which users should trigger this detector: `All Users`, `Only Admins`, `Only System Maintainers` | `All Users` |
@@ -129,7 +131,7 @@ Entries created by older extension versions (1.0.3 and below) may lack a last-se
 
 #### Geolocation
 
-If `Fetch Geolocation` is enabled, the extension will use the [ip-api.com](https://ip-api.com/) service to fetch geolocation information for the IP address. Only public IP addresses will be looked up to respect privacy.
+If `Fetch Geolocation` is enabled, the extension will use the service selected in `Geolocation Service` to fetch geolocation information for the IP address: [ip-api.com](https://ip-api.com/) (the default) or [InternetData](https://internetdata.io/), which is queried over HTTPS and answers the country without a key, the city with a key on a paid plan. Only public IP addresses will be looked up to respect privacy.
 
 > [!WARNING]
 > Geolocation lookup is **disabled by default** and is an explicit opt-in: it transfers the login IP address (personal data under GDPR) to the external ip-api.com service, using unencrypted HTTP on the free tier. Before enabling it, check your data protection requirements (third-country transfer, privacy policy, data processing agreement) and note that the free ip-api.com endpoint is limited to non-commercial use. Consider providing your own `GeolocationServiceInterface` implementation (see below) if you need an EU-hosted or TLS-secured provider.

@@ -52,4 +52,4 @@ services:
         after: 'move-elevator/typo3-login-warning/login-notification'
 
   MoveElevator\Typo3LoginWarning\Service\GeolocationServiceInterface:
-    alias: MoveElevator\Typo3LoginWarning\Service\IpApiGeolocationService
+    factory: ['@MoveElevator\Typo3LoginWarning\Service\GeolocationServiceFactory', 'create']

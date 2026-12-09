@@ -19,6 +19,12 @@ notificationRecipients =
 # cat=newip/newip/030; type=boolean; label=Fetch Geolocation:Enable IP geolocation lookup for new IPs. Transfers the login IP address to the external ip-api.com service - check your privacy requirements before enabling.
 newIp.fetchGeolocation = 0
 
+# cat=newip/newip/031; type=options[ip-api.com=ip-api,InternetData=internetdata]; label=Geolocation Service:Service for the geolocation lookup: ip-api.com (HTTP) or InternetData (HTTPS, the country without a key)
+newIp.geolocationService = ip-api
+
+# cat=newip/newip/032; type=string; label=InternetData API Key:Optional. Without a key InternetData answers the country; a key on a paid plan adds the city
+newIp.internetDataApiKey =
+
 # cat=newip/newip/040; type=boolean; label=Include Device Information:Include browser and OS information in notification emails
 newIp.includeDeviceInfo = 1
 
